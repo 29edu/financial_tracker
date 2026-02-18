@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
@@ -9,6 +9,8 @@ import {
   XMarkIcon,
   ChartBarIcon,
   ArrowRightOnRectangleIcon,
+  EnvelopeIcon,
+  UserIcon,
 } from "@heroicons/react/24/outline";
 
 export default function Navbar({ onAddClick }) {
@@ -16,8 +18,31 @@ export default function Navbar({ onAddClick }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
+
+  // Parse first / last name from displayName
+  const nameParts = (user?.displayName || "").trim().split(" ");
+  const firstName = nameParts[0] || "";
+  const lastName = nameParts.slice(1).join(" ") || "";
+  const initials =
+    (
+      (firstName[0] || "") + (lastName[0] || firstName[1] || "")
+    ).toUpperCase() || "U";
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handler = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
 
   const handleLogout = async () => {
+    setProfileOpen(false);
     await logout();
     navigate("/login");
   };
@@ -90,19 +115,105 @@ export default function Navbar({ onAddClick }) {
               )}
             </button>
 
-            {/* User + Logout */}
+            {/* Profile Dropdown */}
             {user && (
-              <div className="hidden sm:flex items-center gap-2">
-                <span className="text-sm text-gray-600 dark:text-gray-400 max-w-[120px] truncate">
-                  {user.displayName || user.email}
-                </span>
+              <div className="relative" ref={profileRef}>
+                {/* Avatar Button */}
                 <button
-                  onClick={handleLogout}
-                  title="Sign out"
-                  className="p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 hover:text-rose-600 dark:hover:text-rose-400 transition-all duration-200"
+                  onClick={() => setProfileOpen((v) => !v)}
+                  className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 group"
+                  aria-label="Profile menu"
                 >
-                  <ArrowRightOnRectangleIcon className="w-5 h-5" />
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white text-xs font-bold shadow-md flex-shrink-0">
+                    {initials}
+                  </div>
+                  <span className="hidden sm:block text-sm font-medium text-gray-700 dark:text-gray-300 max-w-[100px] truncate">
+                    {firstName || user.email}
+                  </span>
+                  <svg
+                    className={`hidden sm:block w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${profileOpen ? "rotate-180" : ""}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
                 </button>
+
+                {/* Dropdown */}
+                {profileOpen && (
+                  <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden z-50">
+                    {/* Profile header */}
+                    <div className="px-5 py-4 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/30 dark:to-blue-900/10">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white text-lg font-bold shadow-lg flex-shrink-0">
+                          {initials}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                            {user.displayName || "User"}
+                          </p>
+                          <p className="text-xs text-blue-600 dark:text-blue-400 font-medium truncate">
+                            {user.email}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Details */}
+                    <div className="px-4 py-3 space-y-2">
+                      <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/60">
+                        <UserIcon className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                            First Name
+                          </p>
+                          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
+                            {firstName || "—"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/60">
+                        <UserIcon className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                            Last Name
+                          </p>
+                          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
+                            {lastName || "—"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/60">
+                        <EnvelopeIcon className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                            Email
+                          </p>
+                          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
+                            {user.email}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Sign out */}
+                    <div className="px-4 pb-4">
+                      <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 text-sm font-semibold hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all duration-200"
+                      >
+                        <ArrowRightOnRectangleIcon className="w-4 h-4" />
+                        Sign out
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
