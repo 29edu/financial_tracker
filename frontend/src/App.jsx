@@ -9,6 +9,7 @@ import {
 import { ThemeProvider } from "./context/ThemeContext";
 import { TransactionProvider } from "./context/TransactionContext";
 import { AuthProvider } from "./context/AuthContext";
+import { RecurringProvider } from "./context/RecurringContext";
 import Navbar from "./components/Navbar";
 import ClockSidebar from "./components/ClockSidebar";
 import Dashboard from "./pages/Dashboard";
@@ -68,7 +69,9 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <TransactionProvider>
-            <AppContent />
+            <RecurringProvider>
+              <AppContent />
+            </RecurringProvider>
           </TransactionProvider>
         </AuthProvider>
       </ThemeProvider>
