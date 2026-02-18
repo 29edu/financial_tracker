@@ -85,7 +85,7 @@ export default function Footer() {
                 <ChartBarIcon className="w-5 h-5 text-white" />
               </div>
               <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent dark:from-blue-400 dark:to-blue-300">
-                FinTrack
+                Financial Tracker
               </span>
             </Link>
             <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed max-w-xs">
@@ -170,7 +170,7 @@ export default function Footer() {
         {/* Bottom strip */}
         <div className="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
-            © {year} FinTrack. Made with{" "}
+            © {year} Financial Tracker. Made with{" "}
             <HeartIcon className="w-3.5 h-3.5 text-red-400 inline" /> for
             smarter finances.
           </p>
